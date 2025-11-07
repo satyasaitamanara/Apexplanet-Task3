@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Web Development - Task 3</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4bb543;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --gray: #6c757d;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .subtitle {
+            color: var(--gray);
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        h2 {
+            color: var(--secondary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h2 i {
+            color: var(--primary);
+        }
+
+        .quiz-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .question-count {
+            background: var(--primary);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .score {
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        .question {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+            flex-grow: 1;
+        }
+
+        .option {
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .option:hover {
+            border-color: var(--accent);
+            background: #f8fdff;
+        }
+
+        .option.selected {
+            border-color: var(--primary);
+            background: rgba(67, 97, 238, 0.05);
+        }
+
+        .option.correct {
+            border-color: var(--success);
+            background: rgba(75, 181, 67, 0.1);
+        }
+
+        .option.incorrect {
+            border-color: var(--danger);
+            background: rgba(220, 53, 69, 0.1);
+        }
+
+        .radio-input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+        }
+
+        .quiz-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: auto;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            background: #adb5bd;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .result-container {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .result-score {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 20px 0;
+        }
+
+        .result-message {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+
+        .api-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .api-select {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .api-data-container {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .joke-item {
+            padding: 15px;
+            margin-bottom: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .joke-item p {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .joke-category {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: var(--gray);
+        }
+
+        .loading i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .quiz-controls, .api-controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            header {
+                padding: 20px 15px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Advanced Web Development</h1>
+            <p class="subtitle">Task 3 - Interactive Quiz & Joke API</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Quiz Section -->
+            <section class="card">
+                <div class="quiz-container">
+                    <div class="quiz-header">
+                        <div class="question-count">Question <span id="current-question">1</span>/5</div>
+                        <div class="score">Score: <span id="score">0</span></div>
+                    </div>
+                    
+                    <div id="quiz-content">
+                        <div class="question" id="question">What is the capital of France?</div>
+                        
+                        <div class="options" id="options">
+                            <!-- Options will be populated by JavaScript -->
+                        </div>
+                        
+                        <div class="quiz-controls">
+                            <button id="prev-btn" class="btn-outline" disabled>
+                                <i class="fas fa-arrow-left"></i> Previous
+                            </button>
+                            <button id="next-btn">
+                                Next <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="quiz-result" class="result-container" style="display: none;">
+                        <h2>Quiz Completed!</h2>
+                        <div class="result-score" id="final-score">0/5</div>
+                        <div class="result-message" id="result-message">Well done!</div>
+                        <button id="restart-btn">
+                            <i class="fas fa-redo"></i> Restart Quiz
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- API Data Section -->
+            <section class="card">
+                <h2><i class="fas fa-laugh"></i> Programming Jokes</h2>
+                
+                <div class="api-controls">
+                    <select class="api-select" id="category-select">
+                        <option value="Programming">Programming</option>
+                        <option value="Miscellaneous">Miscellaneous</option>
+                        <option value="Pun">Pun</option>
+                        <option value="Spooky">Spooky</option>
+                        <option value="Christmas">Christmas</option>
+                    </select>
+                    <button id="fetch-btn">
+                        <i class="fas fa-grin-squint-tears"></i> Get Joke
+                    </button>
+                </div>
+                
+                <div class="api-data-container" id="api-data">
+                    <div class="loading">
+                        <i class="fas fa-smile-wink"></i>
+                        <p>Select a category and click "Get Joke" to load a programming joke!</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <footer>
+            <p>Task 3 - Advanced Styling & JavaScript | ApexPlanet Internship</p>
+        </footer>
+    </div>
+
+    <script>
+        // Quiz Data
+        const quizData = [
+            {
+                question: "Which language runs in a web browser?",
+                options: ["Java", "C", "Python", "JavaScript"],
+                correct: 3
+            },
+            {
+                question: "What does CSS stand for?",
+                options: [
+                    "Central Style Sheets",
+                    "Cascading Style Sheets",
+                    "Cascading Simple Sheets",
+                    "Cars SUVs Sailboats"
+                ],
+                correct: 1
+            },
+            {
+                question: "What does HTML stand for?",
+                options: [
+                    "Hypertext Markup Language",
+                    "Hypertext Markdown Language",
+                    "Hyperloop Machine Language",
+                    "Helicopters Terminals Motorboats Lamborginis"
+                ],
+                correct: 0
+            },
+            {
+                question: "Which year was JavaScript launched?",
+                options: ["1996", "1995", "1994", "1997"],
+                correct: 1
+            },
+            {
+                question: "Which of these is a JavaScript framework?",
+                options: ["React", "Laravel", "Django", "Flask"],
+                correct: 0
+            }
+        ];
+
+        // DOM Elements
+        const questionElement = document.getElementById('question');
+        const optionsElement = document.getElementById('options');
+        const currentQuestionElement = document.getElementById('current-question');
+        const scoreElement = document.getElementById('score');
+        const prevButton = document.getElementById('prev-btn');
+        const nextButton = document.getElementById('next-btn');
+        const quizContent = document.getElementById('quiz-content');
+        const quizResult = document.getElementById('quiz-result');
+        const finalScoreElement = document.getElementById('final-score');
+        const resultMessageElement = document.getElementById('result-message');
+        const restartButton = document.getElementById('restart-btn');
+        const categorySelect = document.getElementById('category-select');
+        const fetchButton = document.getElementById('fetch-btn');
+        const apiDataContainer = document.getElementById('api-data');
+
+        // Quiz State
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedOption = null;
+        let userAnswers = new Array(quizData.length).fill(null);
+
+        // Initialize Quiz
+        function initQuiz() {
+            showQuestion();
+            updateButtons();
+        }
+
+        // Show Current Question
+        function showQuestion() {
+            const question = quizData[currentQuestion];
+            questionElement.textContent = question.question;
+            currentQuestionElement.textContent = currentQuestion + 1;
+            
+            optionsElement.innerHTML = '';
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.classList.add('option');
+                
+                // Check if this option was previously selected
+                if (userAnswers[currentQuestion] === index) {
+                    optionElement.classList.add('selected');
+                    selectedOption = index;
+                }
+                
+                optionElement.innerHTML = `
+                    <input type="radio" class="radio-input" name="quiz-option" id="option-${index}" value="${index}">
+                    <label for="option-${index}">${option}</label>
+                `;
+                
+                optionElement.addEventListener('click', () => selectOption(index));
+                // Also make the radio button clickable
+                const radioInput = optionElement.querySelector('.radio-input');
+                radioInput.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    selectOption(index);
+                });
+                
+                optionsElement.appendChild(optionElement);
+            });
+            
+            // Set the radio button checked state if an option was previously selected
+            if (selectedOption !== null) {
+                document.getElementById(`option-${selectedOption}`).checked = true;
+            }
+        }
+
+        // Select Option
+        function selectOption(index) {
+            // Remove selected class from all options
+            document.querySelectorAll('.option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            // Add selected class to clicked option
+            document.querySelectorAll('.option')[index].classList.add('selected');
+            selectedOption = index;
+            userAnswers[currentQuestion] = index;
+            
+            // Set the radio button as checked
+            document.getElementById(`option-${index}`).checked = true;
+            
+            // Enable next button
+            nextButton.disabled = false;
+        }
+
+        // Update Navigation Buttons
+        function updateButtons() {
+            prevButton.disabled = currentQuestion === 0;
+            
+            // If we've reached the last question, change next button to submit
+            if (currentQuestion === quizData.length - 1) {
+                nextButton.innerHTML = 'Submit <i class="fas fa-check"></i>';
+            } else {
+                nextButton.innerHTML = 'Next <i class="fas fa-arrow-right"></i>';
+            }
+        }
+
+        // Show Next Question
+        function nextQuestion() {
+            if (selectedOption !== null) {
+                // Check if answer is correct
+                if (selectedOption === quizData[currentQuestion].correct) {
+                    score++;
+                    scoreElement.textContent = score;
+                }
+                
+                // Move to next question or show results
+                if (currentQuestion < quizData.length - 1) {
+                    currentQuestion++;
+                    selectedOption = userAnswers[currentQuestion];
+                    showQuestion();
+                    updateButtons();
+                    nextButton.disabled = selectedOption === null;
+                } else {
+                    showResult();
+                }
+            }
+        }
+
+        // Show Previous Question
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                selectedOption = userAnswers[currentQuestion];
+                showQuestion();
+                updateButtons();
+                nextButton.disabled = selectedOption === null;
+            }
+        }
+
+        // Show Quiz Result
+        function showResult() {
+            quizContent.style.display = 'none';
+            quizResult.style.display = 'block';
+            
+            finalScoreElement.textContent = `${score}/${quizData.length}`;
+            
+            // Set result message based on score
+            if (score === quizData.length) {
+                resultMessageElement.textContent = "Perfect! You're a web development expert!";
+            } else if (score >= quizData.length * 0.7) {
+                resultMessageElement.textContent = "Great job! You have solid web knowledge!";
+            } else if (score >= quizData.length * 0.5) {
+                resultMessageElement.textContent = "Good effort! Keep learning!";
+            } else {
+                resultMessageElement.textContent = "Keep practicing! You'll improve!";
+            }
+        }
+
+        // Restart Quiz
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            selectedOption = null;
+            userAnswers = new Array(quizData.length).fill(null);
+            
+            scoreElement.textContent = score;
+            quizContent.style.display = 'block';
+            quizResult.style.display = 'none';
+            
+            initQuiz();
+        }
+
+        // Fetch Joke Data
+        async function fetchJoke() {
+            const category = categorySelect.value;
+            apiDataContainer.innerHTML = `
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading joke...</p>
+                </div>
+            `;
+            
+            try {
+                // Fetch joke from the specified API
+                const response = await fetch(`https://sv443.net/jokeapi/v2/joke/${category}?type=single`);
+                const data = await response.json();
+                
+                if (data.error) throw new Error(data.message);
+                
+                apiDataContainer.innerHTML = '';
+                
+                const jokeElement = document.createElement('div');
+                jokeElement.classList.add('joke-item');
+                jokeElement.innerHTML = `
+                    <div class="joke-category">${data.category}</div>
+                    <p>${data.joke}</p>
+                    <p><small><i class="fas fa-info-circle"></i> This joke is rated: ${data.flags.nsfw ? 'NSFW' : 'Safe'}, ${data.flags.religious ? 'Religious' : 'Not Religious'}, ${data.flags.political ? 'Political' : 'Not Political'}</small></p>
+                `;
+                apiDataContainer.appendChild(jokeElement);
+                
+            } catch (error) {
+                apiDataContainer.innerHTML = `
+                    <div class="loading">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>Error fetching joke: ${error.message}</p>
+                        <p>Please try again with a different category.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Event Listeners
+        prevButton.addEventListener('click', prevQuestion);
+        nextButton.addEventListener('click', nextQuestion);
+        restartButton.addEventListener('click', restartQuiz);
+        fetchButton.addEventListener('click', fetchJoke);
+
+        // Initialize the application
+        initQuiz();
+    </script>
+</body>
+</html>
